@@ -45,10 +45,11 @@ function tone(ctx,ok){
   osc.start(t);osc.stop(t+.19)
 }
 
-export default function Trip({initial,specs,suggested,source,week,insight}){
+export default function Trip({initial,specs,suggested,source,week,insight,modelText}){
   const [ids,setIds]=useState(initial.ids),[values,setValues]=useState(initial.bag.map(String))
   const [mode,setMode]=useState(initial.mode),[phase,setPhase]=useState('idle')
   const [leg,setLeg]=useState(0),[lift,setLift]=useState(0),[done,setDone]=useState(false)
+  const [sheet,setSheet]=useState(null) // null | 'flights' | 'bag' | 'share'
   const [notice,setNotice]=useState(initial.invalid?'잘못된 공유 값 대신 예시를 표시합니다.':'')
   const [saving,setSaving]=useState(false)
   const timers=useRef([]),drag=useRef(null),audio=useRef(null),link=useRef(null)
@@ -60,11 +61,13 @@ export default function Trip({initial,specs,suggested,source,week,insight}){
   const path=bag?pairPath(ids,bag,mode):''
   const choices=bag?alternatives(bag,suggested.map(get),mode).map(r=>get(r.canonical_id)):[]
   const running=phase!=='idle'&&!done
+
   function stop(){
     timers.current.forEach(clearTimeout);timers.current=[]
     drag.current=null;setLift(0);setDone(false);setPhase('idle');setLeg(0);setNotice('')
   }
   useEffect(()=>()=>{timers.current.forEach(clearTimeout);audio.current?.close().catch(()=>{})},[])
+
   function play(release=0){
     if(!bag||!result.common)return
     stop();setLift(release)
@@ -76,7 +79,7 @@ export default function Trip({initial,specs,suggested,source,week,insight}){
     function later(ms,fn){timers.current.push(setTimeout(fn,reduced?ms/3:ms))}
     function run(i){
       setLeg(i);setPhase('push')
-      later(460,()=>{
+      later(440,()=>{
         const pass=legs[i].pass
         setPhase(pass?'fit':'hit')
         if(pass)tone(audio.current,true)
@@ -85,17 +88,18 @@ export default function Trip({initial,specs,suggested,source,week,insight}){
           if(typeof navigator.vibrate==='function')navigator.vibrate(65)
         }
         if(i===1)setDone(true)
-        else later(920,()=>{setLift(0);setPhase('change');setLeg(1);later(400,()=>run(1))})
+        else later(960,()=>{setLift(0);setPhase('change');setLeg(1);later(380,()=>run(1))})
       })
     }
     run(0)
   }
+
   function start(e){
     if(!bag||!result.common||running||!e.isPrimary)return
     stop();e.currentTarget.setPointerCapture(e.pointerId);drag.current=e.clientY
   }
   function move(e){
-    if(drag.current!=null)setLift(Math.min(76,Math.max(0,drag.current-e.clientY)))
+    if(drag.current!=null)setLift(Math.min(82,Math.max(0,drag.current-e.clientY)))
   }
   function end(e){
     if(drag.current===null)return
@@ -140,7 +144,7 @@ export default function Trip({initial,specs,suggested,source,week,insight}){
         const href=URL.createObjectURL(blob)
         a.href=href;a.download=file.name;document.body.appendChild(a);a.click();a.remove()
         setTimeout(()=>URL.revokeObjectURL(href),1500)
-        setNotice('결과 카드 PNG 이미지를 저장했습니다. 카톡방에 바로 올려 보세요.')
+        setNotice('결과 카드 PNG 이미지를 저장했습니다.')
       }
     }catch(e){
       if(e?.name!=='AbortError')setNotice('이미지 저장에 실패했습니다. 링크 공유를 이용해 주세요.')
@@ -153,70 +157,115 @@ export default function Trip({initial,specs,suggested,source,week,insight}){
   }
   function update(fn){stop();if(link.current)link.current.hidden=true;fn()}
 
-  return <div className="trip">
-    <div className="hero" id="experience">
-      <h1>내 가방, 왕복할 수 있을까?</h1>
-      {insight&&<p className="lead">GenRank 저비용 항공사 추천에서 {insight.bag} cm 가방은 같은 답변 조합의 <strong>{insight.rate}</strong>에서 한쪽만 걸려요.</p>}
+  return <div className="gateApp">
+    <h1 className="srOnly">갈 땐 됐는데요+ 내 가방, 왕복할 수 있을까?</h1>
 
-      <div className="quickPairs" aria-label="인기 왕복 조합">
-        {PAIR_PRESETS.map(p=>{
-          const activePreset=ids[0]===p.ids[0]&&ids[1]===p.ids[1]
-          return <button type="button" key={p.label} className={'chip'+(activePreset?' on':'')} onClick={()=>update(()=>setIds(p.ids))}>{p.label}</button>
-        })}
+    {/* Split-flap Airport Departure Board */}
+    <header className="board">
+      <div className="boardTop">
+        <span className="brandTag">갈 땐 됐는데요+</span>
+        {insight&&<a className="statPill" href="/question/budget-airlines-offer-value-ko">AI 추천 {insight.rate} 충돌</a>}
       </div>
 
-      <div className="flightsCard">
-        <div className="flights">
-          {airlines.map((s,i)=><label key={i} className={'flightSlot'+(leg===i?' active':'')}>
-            <span className="slotTag">{i?'오는 편':'가는 편'}</span>
-            <select name={'flight'+i} value={ids[i]} onChange={e=>update(()=>setIds(ids.map((v,j)=>i===j?e.target.value:v)))}>
-              {specs.map(item=><option key={item.canonical_id} value={item.canonical_id}>{item.name}</option>)}
-            </select>
-            <Badges s={s}/>
-          </label>)}
-          <button type="button" className="swap" aria-label="가는 편과 오는 편 맞바꾸기" onClick={()=>update(()=>setIds([...ids].reverse()))}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>
-          </button>
-        </div>
+      <div className="flapRow">
+        <button type="button" className={'flap'+(leg===0?' active':'')} onClick={()=>setSheet('flights')}>
+          <span className="flapLabel">가는 편</span>
+          <strong>{airlines[0].name}</strong>
+        </button>
+        <button type="button" className="flapSwap" aria-label="가는 편과 오는 편 맞바꾸기" onClick={()=>update(()=>setIds([...ids].reverse()))}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>
+        </button>
+        <button type="button" className={'flap'+(leg===1?' active':'')} onClick={()=>setSheet('flights')}>
+          <span className="flapLabel">오는 편</span>
+          <strong>{airlines[1].name}</strong>
+        </button>
       </div>
+    </header>
 
-      <div className="stage">
-        {bag&&result.common?<Frame spec={active} result={current} common={result.common} phase={phase} lift={lift} start={start} move={move} end={end} cancel={()=>{drag.current=null;setLift(0)}}/>:
-          <p className="empty">{bag?'선택한 항공사의 최신 규격이 미확인 상태입니다. 항공사를 변경하세요.':'아래에서 가방 치수를 확인하세요.'}</p>}
-        <div className={'readout '+(phase==='hit'?'fail':phase==='fit'?'ok':'')} aria-live="polite">
+    {/* Full-bleed Interactive Gate Stage */}
+    <section className="gateStage" aria-label="기내 수하물 규격 틀 체험">
+      {bag&&result.common
+        ? <Frame spec={active} result={current} common={result.common} phase={phase} lift={lift} leg={leg} start={start} move={move} end={end} cancel={()=>{drag.current=null;setLift(0)}}/>
+        : <div className="emptyStage"><p>{bag?'선택한 항공사의 최신 규격이 미확인 상태입니다. 항공사를 변경하세요.':'가방 치수를 다시 입력해 주세요.'}</p></div>}
+
+      <div className={'gateStatus '+(phase==='hit'?'fail':phase==='fit'?'ok':'')} aria-live="polite">
+        <div className="statusMain">
           <strong>{leg?'오는 편':'가는 편'} {active.name}</strong>
           <span>{phase==='hit'||phase==='fit'?verdict(current):size(active)}</span>
         </div>
+        {(airlines[leg].base_fare_carryon_included===false||airlines[leg].max_weight_kg==null)&&
+          <div className="statusBadges"><Badges s={airlines[leg]}/></div>}
+      </div>
+    </section>
+
+    {/* Bottom Control Dock */}
+    <section className="dock">
+      <div className="dockInfo">
+        <button type="button" className="bagTrigger" onClick={()=>setSheet('bag')}>
+          <span>내 가방</span>
+          <strong>{bag?dims(bag):'치수 오류'}</strong>
+          <em>변경</em>
+        </button>
+        <button type="button" className="flightTrigger" onClick={()=>setSheet('flights')}>
+          항공사 변경
+        </button>
       </div>
 
-      {bag&&result.common&&<p className="hint">{active.max_dims_cm?'초록 점선 영역이 두 항공사의 왕복 공통 허용 규격입니다.':'세 변의 합만 확인하는 항공사입니다.'}</p>}
+      {done
+        ? <div className="dockDone">
+            <button type="button" className="primary amber" onClick={()=>setSheet('share')}>결과 카드 공유</button>
+            <button type="button" className="secondaryDark" onClick={()=>play()}>다시 밀기</button>
+          </div>
+        : <button type="button" className="primary amber" disabled={!bag||!result.common} onClick={running?stop:()=>play()}>
+            {running?'게이트 측정 중…':'가방 밀어 넣기'}
+          </button>}
 
-      <button type="button" className="primary" disabled={!bag||!result.common} onClick={running?stop:()=>play()}>
-        {running?'체험 멈추기':done?'다시 체험하기':'캐리어를 밀어 넣거나 여기를 누르세요'}
-      </button>
+      {notice&&!sheet&&<p className="dockNotice" role="status">{notice}</p>}
+    </section>
 
-      {bag&&<div className="heroMeta">
-        <a href="#measure" className="pillLink">내 가방 {dims(bag)} 수정</a>
-        {done&&<a href="#share" className="pillLink accent">결과 공유하기</a>}
-      </div>}
+    {/* Bottom Sheet: Select Airlines */}
+    {sheet==='flights'&&<div className="sheetBackdrop" onClick={()=>setSheet(null)}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="왕복 항공사 선택" onClick={e=>e.stopPropagation()}>
+        <div className="sheetHead">
+          <h2>왕복 항공사 선택</h2>
+          <button type="button" className="closeBtn" aria-label="닫기" onClick={()=>setSheet(null)}>닫기</button>
+        </div>
 
-      {done&&<div className="result" role="status">
-        {airlines.map((s,i)=><div className={'resultRow '+(legs[i].pass?'pass':'fail')} key={i}>
-          <span>{i?'오는 편':'가는 편'} {s.name}</span>
-          <strong>{verdict(legs[i])}</strong>
-        </div>)}
-      </div>}
-    </div>
+        <p className="sheetSub">인기 충돌 조합을 바로 눌러 보거나 항공사를 직접 고르세요.</p>
+        <div className="sheetPresets">
+          {PAIR_PRESETS.map(p=>{
+            const on=ids[0]===p.ids[0]&&ids[1]===p.ids[1]
+            return <button type="button" key={p.label} className={'chip'+(on?' on':'')} onClick={()=>{update(()=>setIds(p.ids));setSheet(null)}}>{p.label}</button>
+          })}
+        </div>
 
-    <div className="tools">
-      <section className="card" id="measure">
-        <h2>내 가방으로 추천 뒤집기</h2>
-        <p className="sub">바퀴와 손잡이를 포함한 바깥 치수를 고르거나 조절하세요.</p>
+        <div className="sheetSelects">
+          {airlines.map((s,i)=><label key={i}>
+            <span>{i?'오는 편 항공사':'가는 편 항공사'}</span>
+            <select name={'flight'+i} value={ids[i]} onChange={e=>update(()=>setIds(ids.map((v,j)=>i===j?e.target.value:v)))}>
+              {specs.map(item=><option key={item.canonical_id} value={item.canonical_id}>{item.name} ({size(item)})</option>)}
+            </select>
+            <Badges s={s}/>
+          </label>)}
+        </div>
 
-        <div className="presets" aria-label="대표 캐리어 크기">
+        {modelText&&<p className="sheetFoot">이번 주 기본 조합은 {modelText} 답변에서 추출했습니다.</p>}
+        <button type="button" className="primary" onClick={()=>setSheet(null)}>적용하고 체험하기</button>
+      </div>
+    </div>}
+
+    {/* Bottom Sheet: My Bag Size & Alternatives */}
+    {sheet==='bag'&&<div className="sheetBackdrop" onClick={()=>setSheet(null)}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="내 가방 치수 설정" onClick={e=>e.stopPropagation()}>
+        <div className="sheetHead">
+          <h2>내 가방 치수</h2>
+          <button type="button" className="closeBtn" aria-label="닫기" onClick={()=>setSheet(null)}>닫기</button>
+        </div>
+
+        <div className="presets">
           {BAG_PRESETS.map(p=>{
-            const activeBag=bag&&p.bag.every((n,idx)=>bag[idx]===n)
-            return <button type="button" key={p.label} className={'presetCard'+(activeBag?' on':'')} onClick={()=>update(()=>setValues(p.bag.map(String)))}>
+            const on=bag&&p.bag.every((n,idx)=>bag[idx]===n)
+            return <button type="button" key={p.label} className={'presetCard'+(on?' on':'')} onClick={()=>update(()=>setValues(p.bag.map(String)))}>
               <span>{p.label}</span>
               <small>{p.bag.join(' × ')} cm</small>
             </button>
@@ -227,42 +276,50 @@ export default function Trip({initial,specs,suggested,source,week,insight}){
           <label htmlFor={'axis'+i}>{x} (cm)</label>
           <div className="stepper">
             <button type="button" className="stepBtn" aria-label={x+' 1cm 줄이기'} onClick={()=>stepAxis(i,-1)}>−</button>
-            <input id={'axis'+i} name={'axis'+i} autoComplete="off" inputMode="decimal" value={values[i]} aria-invalid={!bag} aria-describedby={!bag?'input-error':undefined} onChange={e=>update(()=>setValues(values.map((v,j)=>i===j?e.target.value:v)))}/>
+            <input id={'axis'+i} name={'axis'+i} autoComplete="off" inputMode="decimal" value={values[i]} aria-invalid={!bag} onChange={e=>update(()=>setValues(values.map((v,j)=>i===j?e.target.value:v)))}/>
             <button type="button" className="stepBtn" aria-label={x+' 1cm 늘리기'} onClick={()=>stepAxis(i,1)}>+</button>
           </div>
         </div>)}</div>
 
-        {!bag&&<p id="input-error" role="alert">각 변에 0보다 크고 300 이하인 숫자를 소수 둘째 자리까지 입력하세요.</p>}
+        {!bag&&<p role="alert">각 변에 0보다 크고 300 이하인 숫자를 입력하세요.</p>}
 
         <div className="segment" role="group" aria-label="가방 회전 방식">
-          <button type="button" className={mode==='rotate'?'on':''} aria-pressed={mode==='rotate'} onClick={()=>update(()=>setMode('rotate'))}>회전 허용 (긴 변 정렬)</button>
-          <button type="button" className={mode==='fixed'?'on':''} aria-pressed={mode==='fixed'} onClick={()=>update(()=>setMode('fixed'))}>고정 방향 (입력 순)</button>
+          <button type="button" className={mode==='rotate'?'on':''} aria-pressed={mode==='rotate'} onClick={()=>update(()=>setMode('rotate'))}>회전 허용</button>
+          <button type="button" className={mode==='fixed'?'on':''} aria-pressed={mode==='fixed'} onClick={()=>update(()=>setMode('fixed'))}>고정 방향</button>
         </div>
 
-        {bag&&<div className="compatBlock">
-          <p className="sub">기본 운임에 선반 가방을 포함하는 AI 추천사 중 어느 조합으로 묶어도 통과하는 항공사입니다.</p>
-          <div className="options">{choices.map(s=><a key={s.canonical_id} href={'/airlines/'+s.canonical_id}>{s.name}<Badges s={s}/></a>)}</div>
-          {choices.length<2?<p className="sub">서로 다른 두 항공사 조합이 없습니다.</p>:<a className="actionLink" href={pairPath(choices.slice(0,2).map(s=>s.canonical_id),bag,mode)}>통과하는 조합으로 바로 체험하기</a>}
+        {bag&&choices.length>0&&<div className="compatBlock">
+          <p className="sheetSub">이 가방으로 왕복 통과하는 AI 추천 항공사</p>
+          <div className="options">{choices.map(s=><a key={s.canonical_id} href={'/airlines/'+s.canonical_id}>{s.name}</a>)}</div>
+          {choices.length>=2&&<a className="actionLink" href={pairPath(choices.slice(0,2).map(s=>s.canonical_id),bag,mode)}>통과하는 조합으로 바로 체험</a>}
         </div>}
 
-        <div className="linkStack">
-          <a href="#experience">선택한 항공사로 다시 체험하기</a>
-          <a href={source} target="_blank" rel="noopener noreferrer">출처: GenRank.com ({week} 측정 주)</a>
-        </div>
-      </section>
+        <button type="button" className="primary" onClick={()=>setSheet(null)}>이 가방으로 체험하기</button>
+      </div>
+    </div>}
 
-      <section className="boardingPass" id="share">
-        <div className="passTop">
-          <span className="passLabel">왕복 공통 허용 규격</span>
-          <h2>{airlines.map(s=>s.name).join(' ⇄ ')}</h2>
-          {bag&&result.common?<>
-            <strong className="common">{size(result.common)}</strong>
-            {result.common.conservative&&<p className="sub">각 변과 합을 함께 적용한 보수적인 기준입니다.</p>}
-            <p className="sub">내 가방 {dims(bag)} ({mode==='fixed'?'고정 방향':'회전 허용'})</p>
-          </>:<p className="sub">치수와 항공사를 다시 확인하세요.</p>}
+    {/* Bottom Sheet: Boarding Pass Share Card */}
+    {sheet==='share'&&<div className="sheetBackdrop" onClick={()=>setSheet(null)}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="왕복 결과 공유" onClick={e=>e.stopPropagation()}>
+        <div className="sheetHead">
+          <h2>보딩패스 결과 카드</h2>
+          <button type="button" className="closeBtn" aria-label="닫기" onClick={()=>setSheet(null)}>닫기</button>
         </div>
 
-        {bag&&result.common&&<div className="passActions">
+        <div className="ticket">
+          <div className="ticketRow">
+            <div><small>가는 편</small><strong>{airlines[0].name}</strong><em className={legs[0].pass?'ok':'fail'}>{verdict(legs[0])}</em></div>
+            <div><small>오는 편</small><strong>{airlines[1].name}</strong><em className={legs[1].pass?'ok':'fail'}>{verdict(legs[1])}</em></div>
+          </div>
+          <div className="ticketCut"/>
+          <div className="ticketCommon">
+            <span>왕복 공통 허용 규격</span>
+            <strong>{bag&&result.common?size(result.common):'확인 불가'}</strong>
+            <small>내 가방 {bag?dims(bag):'-'} ({mode==='fixed'?'고정':'회전 허용'})</small>
+          </div>
+        </div>
+
+        {bag&&result.common&&<div className="shareBtns">
           <button type="button" className="primary" onClick={nativeShare}>카카오톡·친구에게 공유하기</button>
           <div className="passSubActions">
             <button type="button" className="secondary" disabled={saving} onClick={saveCardImage}>{saving?'이미지 준비 중':'결과 카드 이미지 저장'}</button>
@@ -272,18 +329,11 @@ export default function Trip({initial,specs,suggested,source,week,insight}){
         </div>}
         {notice&&<p className="shareNotice" role="status">{notice}</p>}
 
-        <div className="sourceList">
-          {airlines.map((s,i)=><div className="source" key={i}>
-            <div className="sourceHead">
-              <a href={'/airlines/'+s.canonical_id}>{s.name} 규격 상세</a>
-              <Badges s={s}/>
-            </div>
-            <p>{size(s)}{s.status==='verified'&&s.max_weight_kg?' / 최대 '+s.max_weight_kg+' kg':''}</p>
-            <p>{s.fare_tier_note}</p>
-            <a href={s.source_url} target="_blank" rel="noopener noreferrer">항공사 공식 원문 ({s.verified_at??'현재 규격 미확인'})</a>
-          </div>)}
+        <div className="sheetSources">
+          {airlines.map((s,i)=><a key={i} href={s.source_url} target="_blank" rel="noopener noreferrer">{s.name} 공식 원문 ({s.verified_at??'미확인'})</a>)}
+          <a href={source} target="_blank" rel="noopener noreferrer">출처: GenRank.com ({week})</a>
         </div>
-      </section>
-    </div>
+      </div>
+    </div>}
   </div>
 }
