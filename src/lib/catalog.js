@@ -1,13 +1,11 @@
-import fs from 'node:fs'
 import {notFound} from 'next/navigation'
 import {roundTrip} from '../engine/index.mjs'
 import {brand,gen,size,dims,pairPath,parseBag,percent,verdict} from './format.mjs'
+import raw from '../../data/airlines_specs.json'
+import snapshot from '../../data/snapshot.json'
+import report from '../../data/conflicts_2026-12-27.json'
 
-const read=path=>JSON.parse(fs.readFileSync(process.cwd()+'/'+path,'utf8').replace(/^\uFEFF/,''))
-const raw=read('data/airlines_specs.json')
-const snapshot=read('data/snapshot.json')
 export const week=snapshot.week_start
-const report=read('data/conflicts_'+week+'.json')
 if(report.week_start!==week)throw Error('스냅샷 측정 주 불일치')
 export const models=snapshot.models
 export const questions=report.questions
