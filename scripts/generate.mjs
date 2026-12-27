@@ -49,6 +49,27 @@ const battery_products=[...new Map([...cells.rankings,...labels.values()].map(e=
     return [{name:e.name,id:e.id,mah:Number(amount[1].replaceAll(',','')),rank:rank??null,
       models:power.responses.filter(r=>r.entities.some(x=>x.id===e.id)).map(r=>models[r.model_id]??r.model_id)}];
   }).sort((a,b)=>b.models.length-a.models.length);
-const snapshot={week_start,budget_question_slug:budget.question.slug,battery_question_slug:power.question.slug,models,airline_refs,battery_products};
+const paidNames=new Set(specs.filter(s=>s.base_fare_carryon_included===false).flatMap(s=>[s.name,...s.aliases]).map(x=>x.toLowerCase()));
+const text_audit={total_responses:0,budget_responses:0,budget_mention_baggage:0,mention_baggage:0,mention_dims_cm:0,mention_weight_kg:0,mention_roundtrip_conflict:0,paid_carrier_recommended_responses:0,paid_carrier_warned_responses:0};
+for(const {q} of latest){
+  const isBudget=q.question.slug===budget.question.slug;
+  for(const r of q.responses){
+    const txt=r.response_text||'';
+    const hasBag=/수하물|기내\s*반입|캐리어|carry-?on|cabin\s*bag/i.test(txt);
+    const hasDim=/\b\d{2}\s*[x×*]\s*\d{2}|\b11[0-5]\s*cm|\bcm\b|세\s*변|규격|치수|크기\s*제한/i.test(txt);
+    const hasWt=/\b(7|8|10)\s*kg|무게|중량/i.test(txt);
+    const hasPaid=/별도\s*(구매|요금|비용|추가)|추가\s*(요금|비용)|유료|선반|언더시트|라이트\s*운임|ultra\s*lite|priority|basic/i.test(txt);
+    const hasRt=/왕복.*(다르|충돌|초과)|갈\s*때.*올\s*때/i.test(txt);
+    const recPaid=(r.entities||[]).some(e=>paidNames.has((e.name||'').toLowerCase()));
+    text_audit.total_responses++;
+    if(isBudget)text_audit.budget_responses++;
+    if(hasBag){text_audit.mention_baggage++;if(isBudget)text_audit.budget_mention_baggage++;}
+    if(hasDim)text_audit.mention_dims_cm++;
+    if(hasWt)text_audit.mention_weight_kg++;
+    if(hasRt)text_audit.mention_roundtrip_conflict++;
+    if(recPaid){text_audit.paid_carrier_recommended_responses++;if(hasPaid&&hasBag)text_audit.paid_carrier_warned_responses++;}
+  }
+}
+const snapshot={week_start,budget_question_slug:budget.question.slug,battery_question_slug:power.question.slug,models,airline_refs,battery_products,text_audit};
 writeFileSync('data/snapshot.json',JSON.stringify(snapshot,null,2)+'\n');
 console.log('data/snapshot.json');

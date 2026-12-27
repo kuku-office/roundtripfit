@@ -281,5 +281,16 @@
       "rank": 39,
       "models": []
     }
-  ]
+  ],
+  "text_audit": {
+    "total_responses": 36,
+    "budget_responses": 6,
+    "budget_mention_baggage": 6,
+    "mention_baggage": 7,
+    "mention_dims_cm": 0,
+    "mention_weight_kg": 0,
+    "mention_roundtrip_conflict": 0,
+    "paid_carrier_recommended_responses": 2,
+    "paid_carrier_warned_responses": 1
+  }
 }

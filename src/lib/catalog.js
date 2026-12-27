@@ -6,6 +6,7 @@ import snapshot from '../../data/snapshot.json'
 import report from '../../data/conflicts_2026-12-27.json'
 
 export const week=snapshot.week_start
+export const textAudit=snapshot.text_audit??null
 if(report.week_start!==week)throw Error('스냅샷 측정 주 불일치')
 export const models=snapshot.models
 export const questions=report.questions
@@ -38,12 +39,13 @@ export const sample=example()
 export function trip(ids,query={}) {
   const [a,b]=ids.map(airline)
   const parsed=parseBag(query.bag)
+  const friend=parseBag(query.friend)
   const bag=parsed??sample?.bag??main?.scenarios[0]?.bag_cm
   if(!bag)notFound()
   const mode=query.mode==='fixed'?'fixed':'rotate'
   const invalid=(query.bag!=null&&!parsed)||(query.mode!=null&&!['fixed','rotate'].includes(query.mode))
   const result=roundTrip(bag,a,b,mode)
-  return {ids,bag,mode,invalid,title:a.name+' / '+b.name,
+  return {ids,bag,friend,mode,invalid,title:a.name+' / '+b.name,
     detail:dims(bag)+' 가방, 가는 편 '+verdict(result.outbound)+', 오는 편 '+verdict(result.inbound),
     common:'공통 기준 '+size(result.common),path:pairPath(ids,parsed||query.mode?bag:null,mode)}
 }

@@ -3,6 +3,7 @@ import {useState,useRef,useEffect} from 'react'
 import {roundTrip,alternatives} from '../engine/index.mjs'
 import {dims,size,pairPath,parseBag,verdict} from '../lib/format.mjs'
 import Frame from './Frame'
+import CameraGate from './CameraGate'
 
 const BAG_PRESETS=[
   {label:'확장 20형',bag:[53,38,20]},
@@ -50,15 +51,19 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
   const [mode,setMode]=useState(initial.mode),[phase,setPhase]=useState('idle')
   const [leg,setLeg]=useState(0),[lift,setLift]=useState(0),[done,setDone]=useState(false)
   const [sheet,setSheet]=useState(null) // null | 'flights' | 'bag' | 'share'
+  const [camOpen,setCamOpen]=useState(false)
   const [notice,setNotice]=useState(initial.invalid?'잘못된 공유 값 대신 예시를 표시합니다.':'')
   const [saving,setSaving]=useState(false)
   const timers=useRef([]),drag=useRef(null),audio=useRef(null),link=useRef(null)
   const get=id=>specs.find(s=>s.canonical_id===id)
   const airlines=ids.map(get), active=airlines[leg]
   const bag=parseBag(values.join('x'))
+  const friendBag=initial.friend??null
   const result=roundTrip(bag??initial.bag,...airlines,mode)
+  const friendResult=friendBag?roundTrip(friendBag,...airlines,mode):null
   const legs=[result.outbound,result.inbound],current=legs[leg]
   const path=bag?pairPath(ids,bag,mode):''
+  const sharePath=bag?path+(path.includes('?')?'&':'?')+'friend='+bag.join('x'):''
   const choices=bag?alternatives(bag,suggested.map(get),mode).map(r=>get(r.canonical_id)):[]
   const running=phase!=='idle'&&!done
 
@@ -113,9 +118,9 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
     update(()=>setValues(values.map((v,j)=>i===j?String(next):v)))
   }
   function sharePayload(){
-    const url=new URL(path,window.location.origin).href
+    const url=new URL(sharePath,window.location.origin).href
     const title=airlines.map(s=>s.name).join(' / ')+' 왕복 기내 수하물'
-    const text=`${title}\n공통 기준 ${size(result.common)}\n내 가방 ${dims(bag)} — 가는 편 ${verdict(legs[0])}, 오는 편 ${verdict(legs[1])}`
+    const text=`${title}\n공통 기준 ${size(result.common)}\n내 가방 ${dims(bag)} — 가는 편 ${verdict(legs[0])}, 오는 편 ${verdict(legs[1])}\n네 가방도 들어가는지 나란히 비교해 봐!`
     return {title,text,url}
   }
   async function nativeShare(){
@@ -151,8 +156,8 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
     }finally{setSaving(false)}
   }
   async function copyLink(){
-    const url=new URL(path,window.location.origin).href
-    try{await navigator.clipboard.writeText(url);setNotice('링크를 복사했어요. 카카오톡에 붙여 넣으세요.')}
+    const url=new URL(sharePath,window.location.origin).href
+    try{await navigator.clipboard.writeText(url);setNotice('동행 비교 링크를 복사했어요. 카카오톡에 붙여 넣으세요.')}
     catch{link.current.value=url;link.current.hidden=false;link.current.select();setNotice('주소를 길게 눌러 복사하세요.')}
   }
   function update(fn){stop();if(link.current)link.current.hidden=true;fn()}
@@ -200,14 +205,21 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
 
     {/* Bottom Control Dock */}
     <section className="dock">
+      {friendBag&&friendResult&&<div className="friendBar">
+        <span>동행 가방 {dims(friendBag)}</span>
+        <strong className={friendResult.state==='BOTH_PASS'?'ok':'fail'}>
+          {friendResult.state==='BOTH_PASS'?'왕복 통과':'한쪽 이상 초과'}
+        </strong>
+      </div>}
       <div className="dockInfo">
         <button type="button" className="bagTrigger" onClick={()=>setSheet('bag')}>
           <span>내 가방</span>
           <strong>{bag?dims(bag):'치수 오류'}</strong>
           <em>변경</em>
         </button>
-        <button type="button" className="flightTrigger" onClick={()=>setSheet('flights')}>
-          항공사 변경
+        <button type="button" className="camTrigger" onClick={()=>setCamOpen(true)} aria-label="카메라로 실물 캐리어 비교">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>카메라</span>
         </button>
       </div>
 
@@ -317,6 +329,10 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
             <strong>{bag&&result.common?size(result.common):'확인 불가'}</strong>
             <small>내 가방 {bag?dims(bag):'-'} ({mode==='fixed'?'고정':'회전 허용'})</small>
           </div>
+          {friendBag&&friendResult&&<div className="ticketFriend">
+            <div><small>동행 가방 ({dims(friendBag)})</small><strong className={friendResult.state==='BOTH_PASS'?'ok':'fail'}>{friendResult.state==='BOTH_PASS'?'왕복 통과':`${verdict(friendResult.outbound)} / ${verdict(friendResult.inbound)}`}</strong></div>
+            <div><small>내 가방 ({bag?dims(bag):'-'})</small><strong className={result.state==='BOTH_PASS'?'ok':'fail'}>{result.state==='BOTH_PASS'?'왕복 통과':`${verdict(legs[0])} / ${verdict(legs[1])}`}</strong></div>
+          </div>}
         </div>
 
         {bag&&result.common&&<div className="shareBtns">
@@ -335,5 +351,7 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
         </div>
       </div>
     </div>}
+
+    {camOpen&&bag&&result.common&&<CameraGate airlines={airlines} common={result.common} onClose={()=>setCamOpen(false)}/>}
   </div>
 }

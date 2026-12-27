@@ -214,15 +214,244 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .bagTrigger strong{color:#ffffff;font-weight:700}
 .bagTrigger em{font-style:normal;color:var(--amber);font-size:13px;font-weight:700}
 
-.flightTrigger{
+.camTrigger{
   background:var(--panel);
   border:1px solid var(--line-dark);
-  color:#cbd5e1;
-  padding:0 14px;
+  color:#f8fafc;
+  padding:0 13px;
   min-height:46px;
   font-size:13px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.camTrigger:hover{background:var(--panel-2)}
+
+.friendBar{
+  background:rgba(16,185,129,.12);
+  border:1px solid rgba(52,211,153,.35);
+  border-radius:12px;
+  padding:7px 12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:13px;
+  color:#e2e8f0;
+}
+.friendBar strong.ok{color:#34d399}
+.friendBar strong.fail{color:#fb7185}
+
+.ticketFriend{
+  border-top:1px dashed #334155;
+  padding-top:10px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.ticketFriend small{display:block;font-size:11px;color:#94a3b8}
+.ticketFriend strong{display:block;font-size:13px;margin-top:2px}
+.ticketFriend strong.ok{color:#34d399}
+.ticketFriend strong.fail{color:#fb7185}
+
+/* Fullscreen Camera Gate Overlay */
+.camOverlay{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  background:#020617;
+  color:#f8fafc;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.camTop{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 16px;
+  background:rgba(9,13,22,.9);
+  border-bottom:1px solid #1e293b;
+}
+.closeBtnDark{background:#1e293b;color:#f8fafc;min-height:44px;padding:0 14px;border-radius:999px;font-size:14px}
+.camView{position:relative;flex:1;overflow:hidden;display:grid;place-items:center;background:#000}
+.camVideo{width:100%;height:100%;object-fit:cover}
+.camFrameWrap{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding:24px}
+.camOuterFrame{
+  position:relative;
+  width:min(74vw,300px);
+  max-height:66vh;
+  border:3px solid #f8fafc;
+  border-radius:12px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  box-shadow:0 0 0 9999px rgba(2,6,23,.48);
+}
+.camFrameTag{
+  position:absolute;
+  top:-30px;
+  left:50%;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  background:#0f172a;
+  color:#f8fafc;
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  border:1px solid #475569;
+}
+.camCommonFrame{
+  background:rgba(16,185,129,.18);
+  border:2px dashed #34d399;
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+}
+.camCommonFrame span{
+  background:rgba(6,78,59,.88);
+  color:#a7f3d0;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:700;
+}
+.camError{padding:24px;text-align:center;max-width:340px;display:grid;gap:14px}
+.camError p{color:#cbd5e1;font-size:14px}
+.camBottom{
+  padding:12px 16px calc(16px + env(safe-area-inset-bottom));
+  background:#090d16;
+  border-top:1px solid #1e293b;
+  display:grid;
+  gap:10px;
+}
+.camHint{font-size:12px;color:#94a3b8;text-align:center}
+.camControls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.camLeg{background:#111827;color:#cbd5e1;border:1px solid #263248;font-size:13px;min-height:44px}
+.camLeg.on{background:#1e293b;color:#fbbf24;border-color:#fbbf24}
+
+/* Unified Dark Airport Terminal Subpages (/question, /week, /airlines, /battery) */
+.subWrap{max-width:720px;margin:0 auto;padding:12px 14px 16px}
+.pageHeader{padding:8px 4px 12px}
+.pageHeader h1{font-size:22px;color:#ffffff}
+
+main>section:not(.gateStage):not(.dock),.subPage{
+  max-width:720px;
+  margin:12px auto;
+  padding:18px;
+  background:var(--panel);
+  color:var(--ink-light);
+  border:1px solid var(--line-dark);
+  border-radius:20px;
+}
+main>section:not(.gateStage):not(.dock) h1,
+main>section:not(.gateStage):not(.dock) h2,
+main>section:not(.gateStage):not(.dock) h3,
+.subPage h1,.subPage h2,.subPage h3{color:#ffffff;margin-bottom:8px}
+main>section:not(.gateStage):not(.dock) p,.subPage p,.mutedText{color:#cbd5e1;margin:6px 0;font-size:14px}
+main>section:not(.gateStage):not(.dock) a,.subPage a{color:#fde68a;font-weight:600;text-underline-offset:4px;display:inline-flex;align-items:center}
+
+.discoveryBanner{
+  background:linear-gradient(145deg,#172033,#0f172a);
+  border:1px solid #334155;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:18px;
+  display:grid;
+  gap:10px;
+}
+.bannerTag{
+  display:inline-block;
+  width:fit-content;
+  font-size:12px;
+  font-weight:700;
+  color:#fde68a;
+  background:rgba(251,191,36,.14);
+  border:1px solid rgba(251,191,36,.32);
+  padding:3px 10px;
+  border-radius:999px;
+}
+.discoveryBanner h2{font-size:18px;line-height:1.35;margin:0}
+.kpiGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.kpi{background:#090d16;border:1px solid #263248;border-radius:12px;padding:10px 8px;text-align:center}
+.kpi strong{display:block;font-size:19px;font-weight:800}
+.kpi strong.fail{color:#fb7185}
+.kpi strong.amberText{color:#fbbf24}
+.kpi span{display:block;font-size:11.5px;color:#94a3b8;margin-top:2px}
+
+.subHead{margin-bottom:14px}
+.extChip{
+  margin-top:6px;
+  padding:0 12px;
+  min-height:40px;
+  border-radius:999px;
+  background:#1e293b;
+  border:1px solid #334155;
+  text-decoration:none;
+  font-size:13px;
+}
+.studies{display:grid;gap:14px;margin:14px 0}
+article{background:#0b1120;border:1px solid #263248;padding:16px;border-radius:16px;min-width:0}
+.studyHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sumBadge{font-size:12px;font-weight:700;color:#94a3b8;background:#1e293b;padding:3px 9px;border-radius:999px}
+.cohort{margin:12px 0;padding-top:12px;border-top:1px solid #1e293b;font-size:14px}
+.cohortTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cohortTop strong{color:#ffffff;font-size:16px}
+.cohortCount{display:block;font-size:13px;color:#94a3b8;margin-bottom:6px}
+.meter{background:#1e293b;border-radius:999px;margin:8px 0;height:8px;overflow:hidden}
+.meter div{height:100%;background:var(--pass);border-radius:999px}
+.cohort:nth-of-type(2) .meter div{background:var(--fail)}
+.evidenceBox{margin-top:6px}
+.tryLink{
+  background:rgba(251,191,36,.12);
+  border:1px solid rgba(251,191,36,.3);
+  border-radius:10px;
+  padding:0 12px;
+  text-decoration:none;
+  font-size:13px;
+}
+
+.dirSub{margin-top:20px}
+.subPage .options a{background:#1e293b;color:#f8fafc;border:1px solid #334155}
+.rowList{display:grid}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:1px solid #1e293b;padding:10px 0;font-size:14.5px;text-decoration:none;color:#e2e8f0}
+summary{display:list-item;color:#fde68a;font-weight:700;padding:8px 0}
+
+/* Dark Battery Calculator */
+.batResult{
+  background:#090d16;
+  border:1px solid #263248;
+  border-radius:16px;
+  padding:16px;
+  text-align:center;
+  margin:14px 0;
+  display:grid;
+  gap:6px;
+  justify-items:center;
+}
+.batBadge{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px}
+.batBadge.ok{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(52,211,153,.4)}
+.batBadge.caution{background:rgba(251,191,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)}
+.batBadge.fail{background:rgba(244,63,94,.2);color:#fda4af;border:1px solid rgba(244,63,94,.45)}
+.batWh{font-size:32px;font-weight:800;color:#ffffff}
+.batResult small{font-size:12px;color:#94a3b8}
+.darkLabel{display:grid;gap:6px;font-size:13px;font-weight:600;color:#cbd5e1;margin-top:10px}
+.subPage select,.subPage input{
+  width:100%;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid #334155;
+  background:#090d16;
+  color:#f8fafc;
+  font-size:15px;
   font-weight:600;
 }
+.productMeta{font-size:12.5px;color:#94a3b8}
+.batteryFields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.batteryFields label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#cbd5e1}
+.ruleBox{background:#0b1120;border:1px solid #263248;border-radius:12px;padding:12px 14px;margin:12px 0}
+.ruleBox p{font-size:13px;color:#cbd5e1;margin:4px 0}
 
 .primary{width:100%;min-height:52px;font-size:16px;background:var(--ink);color:#ffffff}
 .primary.amber{background:var(--amber);color:var(--amber-ink);font-weight:800}
@@ -277,7 +506,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 
 .sheetSelects{display:grid;gap:12px}
 .sheetSelects label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
-.sheet select,.subPage select,.subPage input{
+.sheet select{
   width:100%;
   padding:10px 12px;
   border-radius:12px;
@@ -365,33 +594,6 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .badge.warn,.warn{background:#fef3c7;color:#92400e}
 [role=alert]{color:var(--fail-dark);font-size:14px;font-weight:600}
 [hidden]{display:none!important}
-
-/* Subpages (/question, /week, /airlines, /battery) */
-main>section:not(.gateStage):not(.dock),.subPage{
-  max-width:720px;
-  margin:16px auto;
-  padding:20px;
-  background:var(--surface);
-  color:var(--ink);
-  border-radius:18px;
-}
-main>section:not(.gateStage):not(.dock) h1,
-main>section:not(.gateStage):not(.dock) h2,
-main>section:not(.gateStage):not(.dock) h3,
-.subPage h1,.subPage h2,.subPage h3{color:var(--ink);margin-bottom:8px}
-main>section:not(.gateStage):not(.dock) p,.subPage p{color:var(--muted);margin:6px 0;font-size:14px}
-main>section:not(.gateStage):not(.dock) a,.subPage a{color:var(--ink);font-weight:600;text-underline-offset:4px;display:inline-flex;align-items:center}
-.studies{display:grid;gap:14px;margin:14px 0}
-article{background:#f8fafc;border:1px solid var(--line);padding:16px;border-radius:14px;min-width:0}
-.cohort{margin:12px 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
-.cohort strong{float:right;color:var(--ink)}
-.meter{background:#e2e8f0;border-radius:999px;margin:8px 0;height:8px;overflow:hidden}
-.meter div{height:100%;background:var(--pass);border-radius:999px}
-.cohort:nth-of-type(2) .meter div{background:var(--fail)}
-.batteryFields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.batteryFields label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
-summary{display:list-item;color:var(--ink);font-weight:700;padding:8px 0}
-.row{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0;font-size:15px;text-decoration:none}
 
 /* Minimal Attribution Footer */
 .siteFooter{

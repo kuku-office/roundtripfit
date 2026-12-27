@@ -8,5 +8,5 @@ export async function generateMetadata({params}){
 }
 export default async function Page({params}){
  const q=question((await params).slug)
- return <><h1>{q.text}</h1><Stats q={q}/><Directory/></>
+ return <div className="subWrap"><header className="pageHeader"><h1>{q.text}</h1></header><Stats q={q}/><Directory/></div>
 }
