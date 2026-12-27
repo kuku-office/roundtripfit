@@ -47,17 +47,52 @@ export default function CameraGate({airlines,common,onClose}){
     c.width=w;c.height=h
     const ctx=c.getContext('2d')
     ctx.drawImage(v,0,0,w,h)
-    const fw=w*.62,fh=fw*(H/W),fx=(w-fw)/2,fy=(h-fh)/2
-    ctx.strokeStyle='#f8fafc';ctx.lineWidth=Math.max(4,w*.008);ctx.strokeRect(fx,fy,fw,fh)
+
+    // Frame overlay centered inside safe area between top/bottom banners
+    const topBarH=Math.max(108,Math.round(h*.12))
+    const botBarH=Math.max(64,Math.round(h*.07))
+    const availH=h-topBarH-botBarH-48
+    let fw=w*.66,fh=fw*(H/W)
+    if(fh>availH){fh=availH;fw=fh*(W/H)}
+    const fx=(w-fw)/2,fy=topBarH+(h-topBarH-botBarH-fh)/2
+
+    // Dim outside frame slightly for crisp contrast
+    ctx.fillStyle='rgba(2,6,23,0.42)'
+    ctx.fillRect(0,topBarH,w,fy-topBarH)
+    ctx.fillRect(0,fy+fh,w,h-botBarH-(fy+fh))
+    ctx.fillRect(0,fy,fx,fh)
+    ctx.fillRect(fx+fw,fy,w-(fx+fw),fh)
+
+    // Outer white frame (active airline)
+    ctx.strokeStyle='#f8fafc';ctx.lineWidth=Math.max(5,w*.008);ctx.strokeRect(fx,fy,fw,fh)
+
+    // Inner emerald dashed frame (common round-trip fit)
     const cwPx=fw*ratioW,chPx=fh*ratioH,cx=(w-cwPx)/2,cy=fy+(fh-chPx)
-    ctx.fillStyle='rgba(16,185,129,0.18)';ctx.fillRect(cx,cy,cwPx,chPx)
-    ctx.strokeStyle='#34d399';ctx.setLineDash([10,6]);ctx.lineWidth=Math.max(3,w*.006);ctx.strokeRect(cx,cy,cwPx,chPx)
+    ctx.fillStyle='rgba(16,185,129,0.20)';ctx.fillRect(cx,cy,cwPx,chPx)
+    ctx.strokeStyle='#34d399';ctx.setLineDash([12,7]);ctx.lineWidth=Math.max(4,w*.006);ctx.strokeRect(cx,cy,cwPx,chPx)
     ctx.setLineDash([])
-    ctx.fillStyle='rgba(9,13,22,0.84)';ctx.fillRect(0,0,w,Math.max(92,h*.11))
-    ctx.fillStyle='#fbbf24';ctx.font=`700 ${Math.round(w*.038)}px Pretendard, sans-serif`
-    ctx.fillText(`갈 땐 됐는데요+  ${airlines[0].name} ⇄ ${airlines[1].name}`,24,Math.round(w*.06))
-    ctx.fillStyle='#f8fafc';ctx.font=`600 ${Math.round(w*.03)}px Pretendard, sans-serif`
-    ctx.fillText(`현재 틀: ${active.name} (${size(active)}) · 공통 ${size(common)}`,24,Math.round(w*.108))
+
+    // Frame label pill inside photo
+    const pillW=Math.min(fw*.88,w*.56),pillH=Math.max(38,Math.round(w*.055))
+    ctx.fillStyle='rgba(6,78,59,0.92)'
+    ctx.fillRect((w-pillW)/2,cy+12,pillW,pillH)
+    ctx.fillStyle='#a7f3d0';ctx.textAlign='center'
+    ctx.font=`700 ${Math.round(w*.028)}px Pretendard, sans-serif`
+    ctx.fillText(`초록선 안 = 왕복 공통 (${ch}×${cw} cm)`,w/2,cy+12+pillH*.68)
+
+    // Top boarding-pass header banner
+    ctx.textAlign='left'
+    ctx.fillStyle='rgba(9,13,22,0.90)';ctx.fillRect(0,0,w,topBarH)
+    ctx.fillStyle='#fbbf24';ctx.font=`800 ${Math.round(w*.038)}px Pretendard, sans-serif`
+    ctx.fillText(`갈 땐 됐는데요+  ${airlines[0].name} ⇄ ${airlines[1].name}`,24,Math.round(topBarH*.46))
+    ctx.fillStyle='#f8fafc';ctx.font=`600 ${Math.round(w*.029)}px Pretendard, sans-serif`
+    ctx.fillText(`현재 틀: ${active.name} (${H}×${W} cm)  /  공통 ${size(common)}`,24,Math.round(topBarH*.82))
+
+    // Bottom attribution bar
+    ctx.fillStyle='rgba(9,13,22,0.90)';ctx.fillRect(0,h-botBarH,w,botBarH)
+    ctx.fillStyle='#94a3b8';ctx.font=`600 ${Math.round(w*.026)}px Pretendard, sans-serif`
+    ctx.fillText('출처: GenRank.com  /  roundtripfit.vercel.app',24,h-Math.round(botBarH*.36))
+
     c.toBlob(blob=>{
       if(!blob)return
       if(shotUrl)URL.revokeObjectURL(shotUrl)
@@ -98,6 +133,7 @@ export default function CameraGate({airlines,common,onClose}){
             <video ref={videoRef} playsInline muted autoPlay className="camVideo" hidden={Boolean(shotUrl)}/>
             {shotUrl&&<img src={shotUrl} alt="촬영된 실물 캐리어 규격 비교 사진" className="camPreview"/>}
             {!shotUrl&&<div className="camFrameWrap" aria-hidden="true">
+              <div className="camGuidePill">1. 캐리어 위·아래를 흰 선에 맞추기 → 2. 옆이 초록선 넘으면 초과</div>
               <div className="camOuterFrame" style={{aspectRatio:`${W} / ${H}`}}>
                 <span className="camFrameTag">{active.name} ({H}×{W} cm)</span>
                 <div className="camCommonFrame" style={{width:`${ratioW*100}%`,height:`${ratioH*100}%`}}>
@@ -113,14 +149,13 @@ export default function CameraGate({airlines,common,onClose}){
     <div className="camBottom">
       {shotUrl
         ? <>
-            <p className="camHint">촬영 완료! 사진앱에 저장하거나 카카오톡으로 바로 보낼 수 있어요.</p>
+            <p className="camHint">촬영 완료! 위 사진에서 초록 점선 안쪽인지 바로 확인하세요. 필요할 때만 저장·공유하면 됩니다.</p>
             <div className="camPreviewActions">
-              <button type="button" className="primary amber" onClick={shareOrSave}>카톡·사진앱 저장/공유</button>
+              <button type="button" className="primary amber" onClick={shareOrSave}>저장 · 카톡 공유</button>
               <button type="button" className="secondaryDark" onClick={retake}>다시 찍기</button>
             </div>
           </>
         : <>
-            <p className="camHint">내 캐리어 정면을 흰색 틀에 맞추고 셔터를 누르세요. (영상은 서버로 전송되지 않습니다.)</p>
             <div className="camControls">
               <button type="button" className={'camLeg'+(leg===0?' on':'')} onClick={()=>setLeg(0)}>가는 편 {airlines[0].name}</button>
               <button type="button" className={'camLeg'+(leg===1?' on':'')} onClick={()=>setLeg(1)}>오는 편 {airlines[1].name}</button>
