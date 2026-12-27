@@ -52,6 +52,7 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
   const [leg,setLeg]=useState(0),[lift,setLift]=useState(0),[done,setDone]=useState(false)
   const [sheet,setSheet]=useState(null) // null | 'flights' | 'bag' | 'share'
   const [camOpen,setCamOpen]=useState(false)
+  const [savedTrip,setSavedTrip]=useState(null)
   const [notice,setNotice]=useState(initial.invalid?'잘못된 공유 값 대신 예시를 표시합니다.':'')
   const [saving,setSaving]=useState(false)
   const timers=useRef([]),drag=useRef(null),audio=useRef(null),link=useRef(null)
@@ -66,6 +67,29 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
   const sharePath=bag?path+(path.includes('?')?'&':'?')+'friend='+bag.join('x'):''
   const choices=bag?alternatives(bag,suggested.map(get),mode).map(r=>get(r.canonical_id)):[]
   const running=phase!=='idle'&&!done
+
+  useEffect(()=>{
+    try{
+      const raw=localStorage.getItem('roundtripfit.saved.v1')
+      if(raw){
+        const parsed=JSON.parse(raw)
+        if(Array.isArray(parsed?.ids)&&parsed.ids.length===2&&Array.isArray(parsed?.bag)&&parsed.bag.length===3)
+          setSavedTrip(parsed)
+      }
+    }catch{}
+  },[])
+
+  function saveMyTrip(){
+    if(!bag)return
+    const rec={ids,bag,mode,week}
+    try{localStorage.setItem('roundtripfit.saved.v1',JSON.stringify(rec));setSavedTrip(rec);setNotice('이 휴대폰에 내 캐리어와 왕복 일정을 담아뒀어요.')}
+    catch{setNotice('브라우저 저장 공간을 사용할 수 없습니다.')}
+  }
+  function loadSavedTrip(){
+    if(!savedTrip)return
+    update(()=>{setIds(savedTrip.ids);setValues(savedTrip.bag.map(String));setMode(savedTrip.mode||'rotate')})
+    setNotice('담아둔 내 여행을 불러왔습니다.')
+  }
 
   function stop(){
     timers.current.forEach(clearTimeout);timers.current=[]
@@ -188,7 +212,7 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
     </header>
 
     {/* Full-bleed Interactive Gate Stage */}
-    <section className="gateStage" aria-label="기내 수하물 규격 틀 체험">
+    <section className={'gateStage'+(phase==='hit'?' shake':'')} aria-label="기내 수하물 규격 틀 체험">
       {bag&&result.common
         ? <Frame spec={active} result={current} common={result.common} phase={phase} lift={lift} leg={leg} start={start} move={move} end={end} cancel={()=>{drag.current=null;setLift(0)}}/>
         : <div className="emptyStage"><p>{bag?'선택한 항공사의 최신 규격이 미확인 상태입니다. 항공사를 변경하세요.':'가방 치수를 다시 입력해 주세요.'}</p></div>}
@@ -205,6 +229,10 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
 
     {/* Bottom Control Dock */}
     <section className="dock">
+      {savedTrip&&(savedTrip.ids.join()!==ids.join()||savedTrip.bag.join()!==(bag?.join()??''))&&<button type="button" className="savedBar" onClick={loadSavedTrip}>
+        <span>담아둔 여행: {savedTrip.ids.map(id=>get(id)?.name??id).join(' ⇄ ')} ({savedTrip.bag.join('×')})</span>
+        <em>불러오기</em>
+      </button>}
       {friendBag&&friendResult&&<div className="friendBar">
         <span>동행 가방 {dims(friendBag)}</span>
         <strong className={friendResult.state==='BOTH_PASS'?'ok':'fail'}>
@@ -338,9 +366,10 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
         {bag&&result.common&&<div className="shareBtns">
           <button type="button" className="primary" onClick={nativeShare}>카카오톡·친구에게 공유하기</button>
           <div className="passSubActions">
-            <button type="button" className="secondary" disabled={saving} onClick={saveCardImage}>{saving?'이미지 준비 중':'결과 카드 이미지 저장'}</button>
-            <button type="button" className="ghost" onClick={copyLink}>링크만 복사</button>
+            <button type="button" className="secondary" disabled={saving} onClick={saveCardImage}>{saving?'이미지 준비 중…':'결과 카드 이미지 저장'}</button>
+            <button type="button" className="ghost" onClick={saveMyTrip}>내 폰에 담아두기</button>
           </div>
+          <button type="button" className="ghost" onClick={copyLink}>링크만 복사</button>
           <input hidden readOnly name="share-url" aria-label="공유 주소" ref={link}/>
         </div>}
         {notice&&<p className="shareNotice" role="status">{notice}</p>}

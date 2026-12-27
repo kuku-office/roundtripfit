@@ -7,6 +7,9 @@ export default function CameraGate({airlines,common,onClose}){
   const [leg,setLeg]=useState(0)
   const [err,setErr]=useState('')
   const [ready,setReady]=useState(false)
+  const [flash,setFlash]=useState(false)
+  const [shotUrl,setShotUrl]=useState(null)
+  const [shotBlob,setShotBlob]=useState(null)
   const [status,setStatus]=useState('')
   const active=airlines[leg]
   const [H,W]=active.max_dims_cm??[55,40,20]
@@ -34,37 +37,52 @@ export default function CameraGate({airlines,common,onClose}){
     return ()=>{cancelled=true;streamRef.current?.getTracks().forEach(t=>t.stop())}
   },[])
 
-  async function capture(){
+  useEffect(()=>()=>{if(shotUrl)URL.revokeObjectURL(shotUrl)},[shotUrl])
+
+  function snapPhoto(){
     const v=videoRef.current,c=canvasRef.current
     if(!v||!c||!ready)return
+    setFlash(true);setTimeout(()=>setFlash(false),140)
     const w=v.videoWidth||720,h=v.videoHeight||1280
     c.width=w;c.height=h
     const ctx=c.getContext('2d')
     ctx.drawImage(v,0,0,w,h)
-    // Overlay active airline steel frame & emerald common zone
     const fw=w*.62,fh=fw*(H/W),fx=(w-fw)/2,fy=(h-fh)/2
     ctx.strokeStyle='#f8fafc';ctx.lineWidth=Math.max(4,w*.008);ctx.strokeRect(fx,fy,fw,fh)
     const cwPx=fw*ratioW,chPx=fh*ratioH,cx=(w-cwPx)/2,cy=fy+(fh-chPx)
     ctx.fillStyle='rgba(16,185,129,0.18)';ctx.fillRect(cx,cy,cwPx,chPx)
     ctx.strokeStyle='#34d399';ctx.setLineDash([10,6]);ctx.lineWidth=Math.max(3,w*.006);ctx.strokeRect(cx,cy,cwPx,chPx)
     ctx.setLineDash([])
-    // Top banner
-    ctx.fillStyle='rgba(9,13,22,0.82)';ctx.fillRect(0,0,w,Math.max(88,h*.1))
+    ctx.fillStyle='rgba(9,13,22,0.84)';ctx.fillRect(0,0,w,Math.max(92,h*.11))
     ctx.fillStyle='#fbbf24';ctx.font=`700 ${Math.round(w*.038)}px Pretendard, sans-serif`
     ctx.fillText(`갈 땐 됐는데요+  ${airlines[0].name} ⇄ ${airlines[1].name}`,24,Math.round(w*.06))
     ctx.fillStyle='#f8fafc';ctx.font=`600 ${Math.round(w*.03)}px Pretendard, sans-serif`
-    ctx.fillText(`현재 틀: ${active.name} (${size(active)}) · 공통 ${size(common)}`,24,Math.round(w*.105))
-    c.toBlob(async blob=>{
+    ctx.fillText(`현재 틀: ${active.name} (${size(active)}) · 공통 ${size(common)}`,24,Math.round(w*.108))
+    c.toBlob(blob=>{
       if(!blob)return
-      const file=new File([blob],'roundtripfit-camera.png',{type:'image/png'})
-      if(typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){
-        try{await navigator.share({files:[file],title:'갈 땐 됐는데요+ 실물 카메라 비교'});setStatus('카메라 비교 이미지를 공유했습니다.');return}catch(e){if(e?.name==='AbortError')return}
-      }
-      const a=document.createElement('a'),href=URL.createObjectURL(blob)
-      a.href=href;a.download=file.name;document.body.appendChild(a);a.click();a.remove()
-      setTimeout(()=>URL.revokeObjectURL(href),1500)
-      setStatus('실물 비교 사진을 저장했습니다.')
+      if(shotUrl)URL.revokeObjectURL(shotUrl)
+      setShotBlob(blob)
+      setShotUrl(URL.createObjectURL(blob))
+      setStatus('')
     },'image/png')
+  }
+
+  async function shareOrSave(){
+    if(!shotBlob)return
+    const file=new File([shotBlob],'roundtripfit-camera.png',{type:'image/png'})
+    if(typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'갈 땐 됐는데요+ 실물 카메라 비교'});setStatus('사진을 공유했습니다.');return}
+      catch(e){if(e?.name==='AbortError')return}
+    }
+    const a=document.createElement('a'),href=URL.createObjectURL(shotBlob)
+    a.href=href;a.download=file.name;document.body.appendChild(a);a.click();a.remove()
+    setTimeout(()=>URL.revokeObjectURL(href),1500)
+    setStatus('사진을 저장했습니다.')
+  }
+
+  function retake(){
+    if(shotUrl)URL.revokeObjectURL(shotUrl)
+    setShotUrl(null);setShotBlob(null);setStatus('')
   }
 
   return <div className="camOverlay" role="dialog" aria-modal="true" aria-label="카메라 실물 규격 비교">
@@ -77,26 +95,42 @@ export default function CameraGate({airlines,common,onClose}){
       {err
         ? <div className="camError"><p>{err}</p><button type="button" className="primary amber" onClick={onClose}>3D 게이트로 돌아가기</button></div>
         : <>
-            <video ref={videoRef} playsInline muted autoPlay className="camVideo"/>
-            <div className="camFrameWrap" aria-hidden="true">
+            <video ref={videoRef} playsInline muted autoPlay className="camVideo" hidden={Boolean(shotUrl)}/>
+            {shotUrl&&<img src={shotUrl} alt="촬영된 실물 캐리어 규격 비교 사진" className="camPreview"/>}
+            {!shotUrl&&<div className="camFrameWrap" aria-hidden="true">
               <div className="camOuterFrame" style={{aspectRatio:`${W} / ${H}`}}>
                 <span className="camFrameTag">{active.name} ({H}×{W} cm)</span>
                 <div className="camCommonFrame" style={{width:`${ratioW*100}%`,height:`${ratioH*100}%`}}>
                   <span>공통 {ch}×{cw} cm</span>
                 </div>
               </div>
-            </div>
+            </div>}
+            {flash&&<div className="camFlash" aria-hidden="true"/>}
           </>}
     </div>
 
     <canvas ref={canvasRef} hidden/>
     <div className="camBottom">
-      <p className="camHint">내 캐리어 정면을 흰색 틀에 맞춰 보세요. 초록 점선이 왕복 공통 허용 영역입니다. (촬영 화면은 서버로 전송되지 않습니다.)</p>
-      <div className="camControls">
-        <button type="button" className={'camLeg'+(leg===0?' on':'')} onClick={()=>setLeg(0)}>가는 편 {airlines[0].name}</button>
-        <button type="button" className={'camLeg'+(leg===1?' on':'')} onClick={()=>setLeg(1)}>오는 편 {airlines[1].name}</button>
-      </div>
-      {ready&&<button type="button" className="primary amber" onClick={capture}>이 화면 촬영 · 저장</button>}
+      {shotUrl
+        ? <>
+            <p className="camHint">촬영 완료! 사진앱에 저장하거나 카카오톡으로 바로 보낼 수 있어요.</p>
+            <div className="camPreviewActions">
+              <button type="button" className="primary amber" onClick={shareOrSave}>카톡·사진앱 저장/공유</button>
+              <button type="button" className="secondaryDark" onClick={retake}>다시 찍기</button>
+            </div>
+          </>
+        : <>
+            <p className="camHint">내 캐리어 정면을 흰색 틀에 맞추고 셔터를 누르세요. (영상은 서버로 전송되지 않습니다.)</p>
+            <div className="camControls">
+              <button type="button" className={'camLeg'+(leg===0?' on':'')} onClick={()=>setLeg(0)}>가는 편 {airlines[0].name}</button>
+              <button type="button" className={'camLeg'+(leg===1?' on':'')} onClick={()=>setLeg(1)}>오는 편 {airlines[1].name}</button>
+            </div>
+            {ready&&<div className="shutterRow">
+              <button type="button" className="shutterBtn" aria-label="실물 캐리어 촬영하기" onClick={snapPhoto}>
+                <span className="shutterInner"/>
+              </button>
+            </div>}
+          </>}
       {status&&<p className="dockNotice" role="status">{status}</p>}
     </div>
   </div>

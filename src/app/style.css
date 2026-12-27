@@ -183,6 +183,13 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 
 .stamp{animation:slam .28s cubic-bezier(.2,1.35,.4,1) both;transform-box:fill-box;transform-origin:center}
 @keyframes slam{from{opacity:0;transform:translate(180px,132px) scale(1.65)}to{opacity:1;transform:translate(180px,132px) scale(1)}}
+.gateStage.shake{animation:stageShake .24s ease-out}
+@keyframes stageShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-5px)}
+  45%{transform:translateX(5px)}
+  70%{transform:translateX(-3px)}
+}
 
 .gateStatus{
   background:#111827;
@@ -227,6 +234,22 @@ button:disabled{opacity:.5;cursor:default;transform:none}
   gap:6px;
 }
 .camTrigger:hover{background:var(--panel-2)}
+
+.savedBar{
+  background:rgba(251,191,36,.12);
+  border:1px solid rgba(251,191,36,.35);
+  border-radius:12px;
+  padding:6px 12px;
+  min-height:44px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-size:12.5px;
+  color:#fef3c7;
+  text-align:left;
+}
+.savedBar em{font-style:normal;color:#fbbf24;font-weight:800;white-space:nowrap}
 
 .friendBar{
   background:rgba(16,185,129,.12);
@@ -275,7 +298,22 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 }
 .closeBtnDark{background:#1e293b;color:#f8fafc;min-height:44px;padding:0 14px;border-radius:999px;font-size:14px}
 .camView{position:relative;flex:1;overflow:hidden;display:grid;place-items:center;background:#000}
-.camVideo{width:100%;height:100%;object-fit:cover}
+.camVideo,.camPreview{width:100%;height:100%;object-fit:cover}
+.camFlash{position:absolute;inset:0;background:#ffffff;opacity:.85;pointer-events:none}
+.shutterRow{display:flex;justify-content:center;padding-top:4px}
+.shutterBtn{
+  width:66px;
+  height:66px;
+  padding:4px;
+  border-radius:50%;
+  background:transparent;
+  border:4px solid #ffffff;
+  display:grid;
+  place-items:center;
+}
+.shutterInner{width:100%;height:100%;border-radius:50%;background:#ffffff;display:block}
+.shutterBtn:active .shutterInner{transform:scale(.88)}
+.camPreviewActions{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
 .camFrameWrap{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding:24px}
 .camOuterFrame{
   position:relative;
@@ -375,7 +413,7 @@ main>section:not(.gateStage):not(.dock) a,.subPage a{color:#fde68a;font-weight:6
 .discoveryBanner h2{font-size:18px;line-height:1.35;margin:0}
 .kpiGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 .kpi{background:#090d16;border:1px solid #263248;border-radius:12px;padding:10px 8px;text-align:center}
-.kpi strong{display:block;font-size:19px;font-weight:800}
+.kpi strong{display:block;font-size:16.5px;font-weight:800;white-space:nowrap}
 .kpi strong.fail{color:#fb7185}
 .kpi strong.amberText{color:#fbbf24}
 .kpi span{display:block;font-size:11.5px;color:#94a3b8;margin-top:2px}
@@ -640,6 +678,6 @@ summary{display:list-item;color:#fde68a;font-weight:700;padding:8px 0}
   .tabbar{max-width:460px;left:50%;transform:translateX(-50%);border-radius:20px 20px 0 0;border-inline:1px solid #1e293b}
 }
 @media(prefers-reduced-motion:reduce){
-  button,.luggage,.luggage.push,.luggage.fit,.luggage.change,.luggage.hit,.stamp,.sheet{animation:none;transition:none}
+  button,.luggage,.luggage.push,.luggage.fit,.luggage.change,.luggage.hit,.stamp,.sheet,.gateStage.shake{animation:none;transition:none}
   .luggage,.luggage.push,.luggage.fit,.luggage.change,.luggage.hit{transform:none}
 }
