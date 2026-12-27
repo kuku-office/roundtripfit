@@ -1,0 +1,1 @@
+export default function Loading(){return <section role="status">측정 기록을 불러오고 있어요…</section>}

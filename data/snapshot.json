@@ -1,0 +1,285 @@
+{
+  "week_start": "2026-12-27",
+  "budget_question_slug": "budget-airlines-offer-value-ko",
+  "battery_question_slug": "power-banks-ko",
+  "models": {
+    "anthropic/claude-haiku-5.5": "Claude Haiku 5.5",
+    "google/gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+    "openai/gpt-6-luna": "GPT-6 Luna",
+    "serpapi/google-ai-overview": "Google AI Overviews",
+    "serpapi/naver-ai-mode": "Naver AI Tab",
+    "serpapi/naver-ai-overview": "Naver AI Briefing"
+  },
+  "airline_refs": {
+    "jeju": {
+      "slug": "제주항공",
+      "rank": 5
+    },
+    "jin": {
+      "slug": "진에어",
+      "rank": 11
+    },
+    "busan": {
+      "slug": "에어부산",
+      "rank": 7
+    },
+    "aerok": {
+      "slug": "에어로케이",
+      "rank": null
+    },
+    "trinity": {
+      "slug": "티웨이항공",
+      "rank": 17
+    },
+    "premia": {
+      "slug": "에어프레미아",
+      "rank": 15
+    },
+    "eastar": {
+      "slug": "이스타항공",
+      "rank": 26
+    },
+    "airasia": {
+      "slug": "에어아시아",
+      "rank": 19
+    },
+    "scoot": {
+      "slug": "스쿠트-항공",
+      "rank": 20
+    },
+    "hkexpress": {
+      "slug": "hk-express",
+      "rank": 27
+    },
+    "jetstar": {
+      "slug": "jetstar-2",
+      "rank": null
+    },
+    "vueling": {
+      "slug": "vueling-2",
+      "rank": null
+    },
+    "eurowings": {
+      "slug": "eurowings-2",
+      "rank": null
+    },
+    "vietjet": {
+      "slug": "비엣젯항공",
+      "rank": null
+    },
+    "wizz": {
+      "slug": "wizz-air-2",
+      "rank": null
+    },
+    "korean": {
+      "slug": "korean-air-2",
+      "rank": 3
+    },
+    "asiana": {
+      "slug": "아시아나항공",
+      "rank": 8
+    },
+    "singapore": {
+      "slug": "singapore-airlines-2",
+      "rank": 1
+    },
+    "ana": {
+      "slug": "ana-all-nippon-airways-2",
+      "rank": 10
+    },
+    "jal": {
+      "slug": "일본항공",
+      "rank": 12
+    }
+  },
+  "battery_products": [
+    {
+      "name": "삼성전자 20,000mAh 45W PD 배터리 (EB-P4520)",
+      "id": "c22bbf04-2098-4366-9ce2-39a30e09c9a9",
+      "mah": 20000,
+      "rank": 2,
+      "models": [
+        "Gemini 3.5 Flash-Lite",
+        "GPT-6 Luna",
+        "Google AI Overviews"
+      ]
+    },
+    {
+      "name": "앤커 랩탑 파워뱅크 25000mAh 165W 고속충전 대용량 기내반입 보조배터리 A1695",
+      "id": "ab7e49ec-6d42-45b8-a526-36ef6b6017c5",
+      "mah": 25000,
+      "rank": 14,
+      "models": [
+        "Gemini 3.5 Flash-Lite",
+        "Google AI Overviews",
+        "Naver AI Tab"
+      ]
+    },
+    {
+      "name": "아트뮤 PD Qi2 25W 맥세이프 보조배터리 (QB610, 10,000mAh)",
+      "id": "82758b39-f7a5-4f49-aceb-2f0754f613bc",
+      "mah": 10000,
+      "rank": 4,
+      "models": [
+        "Google AI Overviews"
+      ]
+    },
+    {
+      "name": "앤커 맥고 파워뱅크 10000mAh 30W 무선충전 고속충전 보조배터리 A1664",
+      "id": "128295bd-8974-46ea-a751-07d6207e3709",
+      "mah": 10000,
+      "rank": 8,
+      "models": [
+        "Gemini 3.5 Flash-Lite"
+      ]
+    },
+    {
+      "name": "앤커 프라임 26250mAh 300W",
+      "id": "7734c2fe-34c3-4b18-b7be-0f0cebb19daf",
+      "mah": 26250,
+      "rank": 15,
+      "models": [
+        "Claude Haiku 5.5"
+      ]
+    },
+    {
+      "name": "샤오미 67W 20,000mAh 일체형 케이블 모델",
+      "id": "c119f190-bf6a-4f50-861d-0ccd840db8a9",
+      "mah": 20000,
+      "rank": 17,
+      "models": [
+        "GPT-6 Luna"
+      ]
+    },
+    {
+      "name": "라이즈원 10000mAh 보조배터리",
+      "id": "7fa36ee7-dca5-48b1-9dd9-8229c05e2360",
+      "mah": 10000,
+      "rank": 22,
+      "models": [
+        "Naver AI Briefing"
+      ]
+    },
+    {
+      "name": "보바 고속충전 대용량 보조배터리 20000mAh 22.5W VA-121",
+      "id": "0bd3b82b-f71b-4c59-a68d-458884800915",
+      "mah": 20000,
+      "rank": 37,
+      "models": [
+        "Naver AI Tab"
+      ]
+    },
+    {
+      "name": "UGREEN Nexode 25,000mAh (145W)",
+      "id": "3b802fb0-fe01-4ef6-b3da-1289cdd4430d",
+      "mah": 25000,
+      "rank": null,
+      "models": [
+        "Claude Haiku 5.5"
+      ]
+    },
+    {
+      "name": "이어맥 팬톤 빌트인 케이블 22.5W 고속 충전 보조배터리 10000mAh",
+      "id": "bf182eaa-858b-41f6-8eb0-785e308e0424",
+      "mah": 10000,
+      "rank": null,
+      "models": [
+        "Gemini 3.5 Flash-Lite"
+      ]
+    },
+    {
+      "name": "앤커 파워뱅크 20000mAh 87W 보조배터리 C타입 케이블 일체형 A1118",
+      "id": "592a9b02-c164-400c-aa75-2c60efbb57d9",
+      "mah": 20000,
+      "rank": null,
+      "models": [
+        "GPT-6 Luna"
+      ]
+    },
+    {
+      "name": "앤커 맥고 나노 파워뱅크 5000mAh 20W 초슬림 무선충전 qi2 보조배터리 A1665",
+      "id": "9d707d3b-586f-450b-b164-4894acfc2cfa",
+      "mah": 5000,
+      "rank": null,
+      "models": [
+        "Naver AI Tab"
+      ]
+    },
+    {
+      "name": "보바 미니 10,000mAh 22.5W 보조배터리",
+      "id": "db3f1008-f71d-44ff-9751-bd8d24490334",
+      "mah": 10000,
+      "rank": null,
+      "models": [
+        "Naver AI Tab"
+      ]
+    },
+    {
+      "name": "하리보 20000mAh",
+      "id": "195b51cd-9c27-4732-97a2-ff93d5a4e7f4",
+      "mah": 20000,
+      "rank": null,
+      "models": [
+        "Naver AI Briefing"
+      ]
+    },
+    {
+      "name": "오지렌 20000mAh",
+      "id": "eb2f1e41-da47-4be5-b761-bd9d919a8615",
+      "mah": 20000,
+      "rank": null,
+      "models": [
+        "Naver AI Briefing"
+      ]
+    },
+    {
+      "name": "벨킨 Qi2 15W 10000mAh 마그네틱 무선 고속 충전 보조배터리 BPD008bt",
+      "id": "5b636be0-deb1-4ff2-bf1f-61c21d78dff8",
+      "mah": 10000,
+      "rank": 7,
+      "models": []
+    },
+    {
+      "name": "UGREEN MagFlow 10,000mAh Qi2",
+      "id": "7a14cba0-c8b9-4716-bfa4-20bfc64c5847",
+      "mah": 10000,
+      "rank": 12,
+      "models": []
+    },
+    {
+      "name": "Anker MagGo Nano Power Bank 5,000mAh",
+      "id": "1107077c-588e-43f0-9042-a9746f6c232c",
+      "mah": 5000,
+      "rank": 13,
+      "models": []
+    },
+    {
+      "name": "에이팔란스 20,000mAh 22.5W PD 3.0 보조배터리",
+      "id": "e582da15-f1c5-462f-8d89-7b25eca83a50",
+      "mah": 20000,
+      "rank": 23,
+      "models": []
+    },
+    {
+      "name": "샤오미 울트라씬 마그네틱 초슬림 보조배터리 5000mAh",
+      "id": "27601e8c-a653-4102-bd79-672c1ccdd186",
+      "mah": 5000,
+      "rank": 29,
+      "models": []
+    },
+    {
+      "name": "샤오미 10,000mAh 22.5W",
+      "id": "5bb42b38-bb6c-4811-9edf-2a352c5840f8",
+      "mah": 10000,
+      "rank": 35,
+      "models": []
+    },
+    {
+      "name": "앤커 랩탑 파워뱅크 25,000mAh 165W",
+      "id": "2e6e609f-fd38-49ea-b3ca-b8627b42c0bf",
+      "mah": 25000,
+      "rank": 39,
+      "models": []
+    }
+  ]
+}

@@ -1,0 +1,462 @@
+[
+  {
+    "canonical_id": "jeju",
+    "name": "제주항공",
+    "aliases": [
+      "Jeju Air"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "휴대 캐리어 21인치 이하, 개인 소지품 합산.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.jejuair.net/ko/linkService/boardingProcessGuide/cabinBaggage.do",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "jin",
+    "name": "진에어",
+    "aliases": [
+      "Jin Air"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "국제여객운송약관 1개.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://files.jinair.com/eForm/%EA%B5%AD%EC%A0%9C%EC%97%AC%EA%B0%9D%EC%9A%B4%EC%86%A1%EC%95%BD%EA%B4%80_KOR.pdf#page=25",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "busan",
+    "name": "에어부산",
+    "aliases": [
+      "Air Busan"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "일반 기내 가방 1개.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.airbusan.com/content/common/customercenter/faq",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "aerok",
+    "name": "에어로케이",
+    "aliases": [
+      "Aero K",
+      "에어로케이항공"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "Standard, Basic Lite, Ultra Lite 모두 1개.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.aerok.com/ko-KR/travel-preparation/carry-on-baggage",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "trinity",
+    "name": "트리니티항공",
+    "aliases": [
+      "티웨이항공",
+      "티웨이",
+      "트리니티",
+      "Trinity Airways",
+      "Tway Air",
+      "T’way Air",
+      "T'way Air"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "일반석 합산, 손잡이와 바퀴 포함.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://m.trinityairways.com/app/serviceInfo/contents/148",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "premia",
+    "name": "에어프레미아",
+    "aliases": [
+      "Air Premia"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "이코노미, 개인 휴대품 합산.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.airpremia.com/a/ko/support/baggage/free-baggage",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "eastar",
+    "name": "이스타항공",
+    "aliases": [
+      "Eastar Jet"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": null,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "국제선 약관 1개. 국제선 중량 미확인. 국내선 별도 약관과 다름.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [
+      "max_weight_kg"
+    ],
+    "source_url": "https://zestatic.eastarjet.com/shared/pdf/international_conditions_of_carriage_ko.pdf#page=21",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "airasia",
+    "name": "에어아시아",
+    "aliases": [
+      "AirAsia"
+    ],
+    "max_dims_cm": [
+      56,
+      36,
+      23
+    ],
+    "max_sum_cm": null,
+    "max_weight_kg": 7,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "기내 가방 1개와 소형 소지품 합산.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://newsroom.airasia.com/news/travel-advisory-airasia-cabin-baggage-guidelines",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "scoot",
+    "name": "스쿠트 항공",
+    "aliases": [
+      "스쿠트",
+      "Scoot"
+    ],
+    "max_dims_cm": [
+      54,
+      38,
+      23
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "일반석 2개 합산.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.flyscoot.com/en/book/travel-essentials/baggage-information",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "hkexpress",
+    "name": "HK Express",
+    "aliases": [
+      "홍콩익스프레스",
+      "홍콩 익스프레스 항공"
+    ],
+    "max_dims_cm": [
+      56,
+      36,
+      23
+    ],
+    "max_sum_cm": null,
+    "max_weight_kg": 7,
+    "base_fare_carryon_included": false,
+    "fare_tier_note": "Ultra Lite 및 Essential은 선반 가방 추가 구매. 합산 중량.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.hkexpress.com/en/plan-your-trip/baggage/carry-on-baggage",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "jetstar",
+    "name": "Jetstar",
+    "aliases": [
+      "젯스타",
+      "젯스타항공",
+      "Jetstar Airways"
+    ],
+    "max_dims_cm": [
+      56,
+      36,
+      23
+    ],
+    "max_sum_cm": null,
+    "max_weight_kg": 7,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "Starter 2개 합산.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.jetstar.com/sg/en/flights/baggage/carry-on-baggage",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "vueling",
+    "name": "Vueling",
+    "aliases": [
+      "부엘링",
+      "부엘링항공"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": null,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": false,
+    "fare_tier_note": "Fly Light는 선반 가방 별도 옵션.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://help.vueling.com/hc/en-gb/articles/19798835176081-Hand-Luggage-Allowance-Cabin-bags-allowance",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "eurowings",
+    "name": "Eurowings",
+    "aliases": [
+      "유로윙스"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      23
+    ],
+    "max_sum_cm": null,
+    "max_weight_kg": 8,
+    "base_fare_carryon_included": false,
+    "fare_tier_note": "BASIC은 큰 기내 가방 별도 구매.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.eurowings.com/en/information/baggage/hand-baggage-policy.html",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "vietjet",
+    "name": "비엣젯항공",
+    "aliases": [
+      "VietJet Air",
+      "VietJet",
+      "비엣젯"
+    ],
+    "max_dims_cm": [
+      56,
+      36,
+      23
+    ],
+    "max_sum_cm": null,
+    "max_weight_kg": 7,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "Eco 일반 노선 합산 기준. 노선과 운임별 예외 확인.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.vietjetair.com/th/pages/baggage-service-1608369253127",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27",
+    "fare_source_url": "https://seo.vietjetair.com/en/pages/to-have-a-good-flight-1599448842652/fare-rules-1607053453722"
+  },
+  {
+    "canonical_id": "wizz",
+    "name": "Wizz Air",
+    "aliases": [
+      "위즈에어"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      23
+    ],
+    "max_sum_cm": null,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": false,
+    "fare_tier_note": "선반형 트롤리는 WIZZ Priority 필요. 무료 소형 가방 별도.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://ssr-weu2.wizzair.com/en-gb/help-centre/booking-information-and-services/baggage/baggage-allowance",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "korean",
+    "name": "대한항공",
+    "aliases": [
+      "Korean Air"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "일반석 합산. 영문 규정의 합 또는 각 변 조건을 OR로 적용.",
+    "limit_logic": "any",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "asiana",
+    "name": "아시아나항공",
+    "aliases": [
+      "Asiana Airlines",
+      "아시아나"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      20
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "구 아시아나 미주구간 공식 안내 기록. 현재 적용 여부 미확인, 판정 제외.",
+    "limit_logic": "all",
+    "status": "unverified",
+    "unverified": [
+      "current_policy"
+    ],
+    "source_url": "https://flyasiana.com/C/CN/KO/contents/excess-baggage-us-only",
+    "verified_at": null,
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "singapore",
+    "name": "싱가포르항공",
+    "aliases": [
+      "Singapore Airlines",
+      "싱가포르"
+    ],
+    "max_dims_cm": null,
+    "max_sum_cm": 115,
+    "max_weight_kg": 7,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "일반석 1개. 합계 제한만 명시, 각 변 제한 추정 금지.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.singaporeair.com/en_UK/gr/travel-info/baggage/cabin-baggage/",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "ana",
+    "name": "ANA",
+    "aliases": [
+      "ANA All Nippon Airways",
+      "전일본공수",
+      "All Nippon Airways"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      25
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "국제선 개인 소지품 합산.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.ana.co.jp/en/jp/guide/boarding-procedures/baggage/international/carry-rule/",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  },
+  {
+    "canonical_id": "jal",
+    "name": "JAL",
+    "aliases": [
+      "일본항공",
+      "Japan Airlines"
+    ],
+    "max_dims_cm": [
+      55,
+      40,
+      25
+    ],
+    "max_sum_cm": 115,
+    "max_weight_kg": 10,
+    "base_fare_carryon_included": true,
+    "fare_tier_note": "국제선 개인 소지품 합산.",
+    "limit_logic": "all",
+    "status": "verified",
+    "unverified": [],
+    "source_url": "https://www.jal.co.jp/jp/en/inter/baggage/inflight/index.html",
+    "verified_at": "2026-12-27",
+    "checked_at": "2026-12-27"
+  }
+]

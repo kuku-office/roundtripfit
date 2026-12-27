@@ -1,0 +1,14 @@
+.env
+.env.local
+.env*.local
+node_modules/
+.next/
+out/
+dist/
+__pycache__/
+.venv/
+cache/
+HANDOFF.md
+PHASE1_REVIEW.md
+PHASE2_REVIEW.md
+PHASE2_POLISH_REVIEW.md
