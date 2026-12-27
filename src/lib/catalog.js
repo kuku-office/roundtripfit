@@ -51,7 +51,8 @@ export function trip(ids,query={}) {
 }
 export const products=snapshot.battery_products
 export const batterySource=gen+'/q/'+snapshot.battery_question_slug
-export const site=new URL(process.env.SITE_URL||'http://localhost:3000')
+const rawSite=process.env.SITE_URL||(process.env.VERCEL_PROJECT_PRODUCTION_URL?'https://'+process.env.VERCEL_PROJECT_PRODUCTION_URL:process.env.VERCEL_URL?'https://'+process.env.VERCEL_URL:'http://localhost:3000')
+export const site=new URL(rawSite)
 export function meta(path,title,description,subtitle='') {
   const canonical=new URL(path,site).href
   const og=new URL('/og',site)
