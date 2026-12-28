@@ -3,7 +3,6 @@ import {useState,useRef,useEffect} from 'react'
 import {roundTrip,alternatives} from '../engine/index.mjs'
 import {dims,size,pairPath,parseBag,verdict} from '../lib/format.mjs'
 import Frame from './Frame'
-import CameraGate from './CameraGate'
 
 const BAG_PRESETS=[
   {label:'확장 20형',bag:[53,38,20]},
@@ -51,7 +50,6 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
   const [mode,setMode]=useState(initial.mode),[phase,setPhase]=useState('idle')
   const [leg,setLeg]=useState(0),[lift,setLift]=useState(0),[done,setDone]=useState(false)
   const [sheet,setSheet]=useState(null) // null | 'flights' | 'bag' | 'share'
-  const [camOpen,setCamOpen]=useState(false)
   const [savedTrip,setSavedTrip]=useState(null)
   const [notice,setNotice]=useState(initial.invalid?'잘못된 공유 값 대신 예시를 표시합니다.':'')
   const [saving,setSaving]=useState(false)
@@ -245,10 +243,6 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
           <strong>{bag?dims(bag):'치수 오류'}</strong>
           <em>변경</em>
         </button>
-        <button type="button" className="camTrigger" onClick={()=>setCamOpen(true)} aria-label="카메라로 실물 캐리어 비교">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span>카메라</span>
-        </button>
       </div>
 
       {done
@@ -381,6 +375,5 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
       </div>
     </div>}
 
-    {camOpen&&bag&&result.common&&<CameraGate airlines={airlines} common={result.common} onClose={()=>setCamOpen(false)}/>}
   </div>
 }

@@ -204,7 +204,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 
 /* Bottom Control Dock */
 .dock{display:grid;gap:8px}
-.dockInfo{display:grid;grid-template-columns:1fr auto;gap:8px}
+.dockInfo{display:grid;grid-template-columns:1fr;gap:8px}
 .bagTrigger{
   background:var(--panel);
   border:1px solid var(--line-dark);
