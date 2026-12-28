@@ -64,7 +64,28 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
   const path=bag?pairPath(ids,bag,mode):''
   const sharePath=bag?path+(path.includes('?')?'&':'?')+'friend='+bag.join('x'):''
   const choices=bag?alternatives(bag,suggested.map(get),mode).map(r=>get(r.canonical_id)):[]
+  const quickFix=done&&result.state!=='BOTH_PASS'?choices.find(c=>c&&!ids.includes(c.canonical_id)):null
+  const [liveCheck,setLiveCheck]=useState({state:'idle',text:''})
   const running=phase!=='idle'&&!done
+
+  async function checkLiveApi(){
+    setLiveCheck({state:'loading',text:'GenRank API v2 최신 측정 주를 확인하는 중… (응답 지연 시 저장 데이터 유지)'})
+    try{
+      const res=await fetch('/api/live')
+      if(!res.ok)throw Error('http')
+      const data=await res.json()
+      setLiveCheck({state:data.live?'ok':'warn',text:data.message||`${data.week_start} 측정 주 확인 완료`})
+    }catch{
+      setLiveCheck({state:'error',text:`GenRank API 연결 오류로 최근 저장된 ${week} 측정 주 데이터를 표시합니다.`})
+    }
+  }
+
+  function applyQuickFix(){
+    if(!quickFix)return
+    const nextIds=result.inbound.pass?[quickFix.canonical_id,ids[1]]:[ids[0],quickFix.canonical_id]
+    update(()=>setIds(nextIds))
+    setNotice(`${quickFix.name}(으)로 교체했습니다. 바로 다시 밀어 확인해 보세요.`)
+  }
 
   useEffect(()=>{
     try{
@@ -246,13 +267,31 @@ export default function Trip({initial,specs,suggested,source,week,insight,modelT
       </div>
 
       {done
-        ? <div className="dockDone">
-            <button type="button" className="primary amber" onClick={()=>setSheet('share')}>결과 카드 공유</button>
-            <button type="button" className="secondaryDark" onClick={()=>play()}>다시 밀기</button>
+        ? <div className="dockDoneWrap">
+            {quickFix&&<button type="button" className="quickFixBtn" onClick={applyQuickFix}>
+              {result.inbound.pass?'가는 편':'오는 편'}을 {quickFix.name}(으)로 바꿔 통과 보기
+            </button>}
+            {done&&bag&&choices.length===0&&<p className="emptyResultNotice" role="status">
+              이 가방 크기({dims(bag)})로 왕복 모두 통과하는 AI 추천 항공사가 없습니다. 크기를 줄이거나 위탁 수하물을 확인하세요.
+            </p>}
+            <div className="dockDone">
+              <button type="button" className="primary amber" onClick={()=>setSheet('share')}>결과 카드 공유</button>
+              <button type="button" className="secondaryDark" onClick={()=>play()}>다시 밀기</button>
+            </div>
           </div>
         : <button type="button" className="primary amber" disabled={!bag||!result.common} onClick={running?stop:()=>play()}>
             {running?'게이트 측정 중…':'가방 밀어 넣기'}
           </button>}
+
+      <div className="lockerBar">
+        <button type="button" className="lockerBtn" onClick={saveMyTrip}>
+          {savedTrip?'내 여행 다시 저장':'내 폰에 여행 저장'}
+        </button>
+        <button type="button" className="lockerBtn" onClick={checkLiveApi} disabled={liveCheck.state==='loading'}>
+          {liveCheck.state==='loading'?'API 확인 중…':'최신 주 API 확인'}
+        </button>
+      </div>
+      {liveCheck.text&&<p className={'liveNotice '+liveCheck.state} role="status">{liveCheck.text}</p>}
 
       {notice&&!sheet&&<p className="dockNotice" role="status">{notice}</p>}
     </section>

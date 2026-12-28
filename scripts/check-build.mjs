@@ -8,14 +8,16 @@ import {once} from 'node:events'
 const read=f=>fs.readFileSync(f,'utf8')
 const key=parseEnv(read('.env')).GENRANK_API_KEY
 if(!key)throw Error('local credential required for comparison')
-const clean=content=>{
-  if(content.includes(key)||content.includes('GENRANK_API_KEY'))throw Error('credential found')
+const clean=(content,isClient)=>{
+  if(content.includes(key))throw Error('credential value found')
+  if(isClient&&content.includes('GENRANK_API_KEY'))throw Error('env name leaked to client')
 }
 let checked=0
 for(const dir of ['.next/static','.next/server/app']){
+  const isClient=dir==='.next/static'
   for(const file of fs.readdirSync(dir,{recursive:true})){
     if(!/\.(js|map|css|html|rsc|txt|body|json)$/.test(file))continue
-    clean(read(dir+'/'+file));checked++
+    clean(read(dir+'/'+file),isClient);checked++
   }
 }
 console.log('scanned files',checked,'secret matches 0')

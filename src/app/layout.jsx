@@ -2,7 +2,7 @@ import localFont from 'next/font/local'
 import {brand,gen} from '../lib/format.mjs'
 import {week,site} from '../lib/catalog'
 import BottomNav from './BottomNav'
-import './style.css'
+import './globals.css'
 
 const font=localFont({src:'../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2',display:'swap',weight:'100 900'})
 export const viewport={themeColor:'#090d16'}
